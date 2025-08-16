@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Weather App</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet"/>
+  <style>
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+      margin: 0;
+      padding: 0;
+      color: #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .weather-app {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      width: 350px;
+      text-align: center;
+    }
+
+    .weather-app h1 {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+    }
+
+    input[type="text"] {
+      padding: 10px;
+      width: 80%;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 1rem;
+    }
+
+    button {
+      margin-top: 10px;
+      margin-right: 5px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: #007BFF;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .weather-info {
+      margin-top: 20px;
+      font-size: 1rem;
+    }
+
+    .icon {
+      margin: 10px 0;
+    }
+
+    .icon img {
+      width: 80px;
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-app">
+    <h1>🌦 Weather App</h1>
+    <input type="text" id="locationInput" placeholder="Enter location" />
+    <br />
+    <button onclick="getWeather()">Search</button>
+    <button onclick="getWeatherByLocation()">📍 My Location</button>
+
+    <div class="weather-info" id="weatherInfo"></div>
+  </div>
+
+  <script>
+    const API_KEY = "YOUR_API_KEY"; // Replace with your real OpenWeatherMap API key
+
+    async function fetchWeather(city) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`;
+      const response = await fetch(url);
+      if (!response.ok) {
+        document.getElementById("weatherInfo").innerHTML = `<p>❌ City not found.</p>`;
+        return;
+      }
+      const data = await response.json();
+      displayWeather(data);
+    }
+
+    async function fetchWeatherByCoords(lat, lon) {
+      const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`;
+      const response = await fetch(url);
+      const data = await response.json();
+      displayWeather(data);
+    }
+
+    function displayWeather(data) {
+      const weatherInfo = `
+        <h2>${data.name}, ${data.sys.country}</h2>
+        <div class="icon"><img src="https://openweathermap.org/img/wn/${data.weather[0].icon}@2x.png" alt="Weather Icon"/></div>
+        <p><strong>${data.weather[0].main}</strong> - ${data.weather[0].description}</p>
+        <p>🌡 Temp: ${data.main.temp}°C</p>
+        <p>💧 Humidity: ${data.main.humidity}%</p>
+        <p>💨 Wind: ${data.wind.speed} m/s</p>
+      `;
+      document.getElementById("weatherInfo").innerHTML = weatherInfo;
+    }
+
+    function getWeather() {
+      const city = document.getElementById("locationInput").value.trim();
+      if (city !== "") {
+        fetchWeather(city);
+      } else {
+        alert("Please enter a city name.");
+      }
+    }
+
+    function getWeatherByLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            fetchWeatherByCoords(latitude, longitude);
+          },
+          () => {
+            alert("Geolocation not allowed or failed.");
+          }
+        );
+      } else {
+        alert("Geolocation not supported in this browser.");
+      }
+    }
+  <script src="script.js"></script>
+</body>
+</html>
+
